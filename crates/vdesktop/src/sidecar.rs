@@ -262,9 +262,31 @@ pub fn graceful_exit<R: Runtime>(handle: tauri::AppHandle<R>, state: &ShellState
     }
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     if let Some(child) = SIDECAR.lock().unwrap().take() {
-        let _ = child.lock().unwrap().kill();
+        #[cfg(unix)]
+        {
+            let pid = child.lock().unwrap().id().to_string();
+            let _ = Command::new("kill").arg("-TERM").arg(pid).status();
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = child.lock().unwrap().kill();
+        }
         std::thread::spawn(move || {
-            let _ = child.lock().unwrap().wait();
+            let deadline = Instant::now() + Duration::from_secs(5);
+            loop {
+                {
+                    let mut c = child.lock().unwrap();
+                    if c.try_wait().ok().flatten().is_some() {
+                        break;
+                    }
+                    if Instant::now() >= deadline {
+                        let _ = c.kill();
+                        let _ = c.wait();
+                        break;
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(100));
+            }
             handle.exit(0);
         });
     } else {

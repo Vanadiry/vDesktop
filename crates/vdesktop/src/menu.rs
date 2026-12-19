@@ -50,9 +50,30 @@ pub fn setup<R: Runtime>(
         )?)
         .build()?;
 
+    let window_menu = SubmenuBuilder::new(app, t("tauri.menu.window"))
+        .item(&PredefinedMenuItem::minimize(
+            app,
+            Some(&t("tauri.menu.minimize")),
+        )?)
+        .item(&PredefinedMenuItem::maximize(
+            app,
+            Some(&t("tauri.menu.maximize")),
+        )?)
+        .item(&PredefinedMenuItem::fullscreen(
+            app,
+            Some(&t("tauri.menu.fullscreen")),
+        )?)
+        .separator()
+        .item(&PredefinedMenuItem::bring_all_to_front(
+            app,
+            Some(&t("tauri.menu.bringAllToFront")),
+        )?)
+        .build()?;
+
     let menu = MenuBuilder::new(app)
         .item(&app_menu)
         .item(&edit_menu)
+        .item(&window_menu)
         .build()?;
 
     app.set_menu(menu)?;

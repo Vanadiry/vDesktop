@@ -3,6 +3,11 @@
 use serde_json::Value;
 use std::fs;
 
+const SHELL_LOCALES: &[(&str, &str)] = &[
+    ("zh-CN", include_str!("../locales/zh-CN.json")),
+    ("en-US", include_str!("../locales/en-US.json")),
+];
+
 #[derive(Clone, Copy, Debug)]
 pub struct LocaleCatalog {
     pub code: &'static str,
@@ -43,15 +48,17 @@ impl I18n {
         }
         let locale = normalize(&pref, config);
         let default_locale = normalize(config.default, config);
-        let messages = config
-            .catalogs
-            .iter()
-            .filter_map(|c| {
-                serde_json::from_str::<Value>(c.json)
-                    .ok()
-                    .map(|v| (normalize(c.code, config), v))
-            })
-            .collect();
+        let mut messages: Vec<(String, Value)> = Vec::new();
+        for (code, json) in SHELL_LOCALES {
+            if let Ok(value) = serde_json::from_str::<Value>(json) {
+                merge_catalog(&mut messages, normalize(code, config), value);
+            }
+        }
+        for catalog in config.catalogs {
+            if let Ok(value) = serde_json::from_str::<Value>(catalog.json) {
+                merge_catalog(&mut messages, normalize(catalog.code, config), value);
+            }
+        }
         Self {
             locale,
             default_locale,
@@ -88,6 +95,30 @@ impl I18n {
     }
 }
 
+fn merge_catalog(messages: &mut Vec<(String, Value)>, code: String, value: Value) {
+    if let Some((_, existing)) = messages.iter_mut().find(|(c, _)| *c == code) {
+        merge_value(existing, value);
+    } else {
+        messages.push((code, value));
+    }
+}
+
+fn merge_value(base: &mut Value, overlay: Value) {
+    match (base, overlay) {
+        (Value::Object(base_map), Value::Object(overlay_map)) => {
+            for (key, value) in overlay_map {
+                match base_map.get_mut(&key) {
+                    Some(existing) => merge_value(existing, value),
+                    None => {
+                        base_map.insert(key, value);
+                    }
+                }
+            }
+        }
+        (base, overlay) => *base = overlay,
+    }
+}
+
 fn normalize(tag: &str, config: &LocaleConfig) -> String {
     let tag = tag.trim();
     if tag.is_empty() {
@@ -99,26 +130,31 @@ fn normalize(tag: &str, config: &LocaleConfig) -> String {
         .next()
         .unwrap_or("")
         .to_lowercase();
-    if let Some(catalog) = config
-        .catalogs
-        .iter()
-        .find(|c| c.code.to_lowercase() == cleaned)
-    {
-        return catalog.code.to_string();
+    let codes = || {
+        SHELL_LOCALES
+            .iter()
+            .map(|(code, _)| *code)
+            .chain(config.catalogs.iter().map(|c| c.code))
+    };
+    if let Some(code) = codes().find(|code| code.to_lowercase() == cleaned) {
+        return code.to_string();
     }
     let base = cleaned.split('-').next().unwrap_or("");
-    if let Some(catalog) = config.catalogs.iter().find(|c| {
-        let code = c.code.to_lowercase();
+    if let Some(code) = codes().find(|code| {
+        let code = code.to_lowercase();
         code == base || code.starts_with(&format!("{base}-"))
     }) {
-        return catalog.code.to_string();
+        return code.to_string();
     }
     default_code(config)
 }
 
 fn default_code(config: &LocaleConfig) -> String {
-    if config.catalogs.iter().any(|c| c.code == config.default) {
-        config.default.to_string()
+    let default = config.default;
+    if SHELL_LOCALES.iter().any(|(code, _)| *code == default)
+        || config.catalogs.iter().any(|c| c.code == default)
+    {
+        default.to_string()
     } else {
         "zh-CN".to_string()
     }

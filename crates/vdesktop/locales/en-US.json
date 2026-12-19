@@ -1,0 +1,34 @@
+{
+    "_name": "English",
+    "tauri": {
+        "menu": {
+            "about": "About {app}",
+            "hide": "Hide {app}",
+            "hideOthers": "Hide Others",
+            "showAll": "Show All",
+            "quit": "Quit {app}",
+            "edit": "Edit",
+            "undo": "Undo",
+            "redo": "Redo",
+            "cut": "Cut",
+            "copy": "Copy",
+            "paste": "Paste",
+            "selectAll": "Select All",
+            "window": "Window",
+            "minimize": "Minimize",
+            "maximize": "Zoom",
+            "fullscreen": "Toggle Full Screen",
+            "bringAllToFront": "Bring All to Front"
+        },
+        "error": {
+            "windowTitle": "{app}: {title}",
+            "startFailed": "Backend failed to start",
+            "notStarted": "Backend did not start",
+            "backendMissingTitle": "Backend program not found",
+            "backendMissingMessage": "The {app} backend program is missing",
+            "startFailedTitle": "Unable to start backend",
+            "exitingTitle": "Exiting",
+            "exitingMessage": "Waiting for the backend process to exit"
+        }
+    }
+}
