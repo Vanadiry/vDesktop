@@ -3282,11 +3282,11 @@ dependencies = [
 
 [[package]]
 name = "vbuild-go"
-version = "0.1.0"
+version = "1.0.0"
 
 [[package]]
 name = "vdesktop"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "serde_json",
  "sys-locale",
