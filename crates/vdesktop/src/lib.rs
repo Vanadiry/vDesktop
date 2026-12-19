@@ -9,9 +9,8 @@ mod menu;
 mod sidecar;
 
 pub use error_page::show as show_error_page;
-pub use i18n::{I18n, LocaleCatalog, LocaleConfig};
+pub(crate) use i18n::I18n;
 
-use std::path::PathBuf;
 use std::sync::Arc;
 use tauri::Manager;
 
@@ -26,9 +25,6 @@ pub struct ShellConfig {
     pub min_window_size: (f64, f64),
     pub background_color: (u8, u8, u8, u8),
     pub init_script: Option<String>,
-    pub locales: LocaleConfig,
-    pub locale_preference_path: Option<PathBuf>,
-    pub locale_preference_key: String,
     pub mobile_start: Option<unsafe extern "C" fn() -> i32>,
     pub mobile_stop: Option<unsafe extern "C" fn()>,
 }
@@ -45,9 +41,6 @@ impl Default for ShellConfig {
             min_window_size: (900.0, 600.0),
             background_color: (29, 29, 29, 255),
             init_script: None,
-            locales: LocaleConfig::default(),
-            locale_preference_path: None,
-            locale_preference_key: "language".to_string(),
             mobile_start: None,
             mobile_stop: None,
         }
@@ -60,11 +53,7 @@ pub(crate) struct ShellState {
 }
 
 pub fn run<R: tauri::Runtime>(context: tauri::Context<R>, config: ShellConfig) {
-    let i18n = Arc::new(I18n::resolve(
-        &config.locales,
-        config.locale_preference_path.as_deref(),
-        &config.locale_preference_key,
-    ));
+    let i18n = Arc::new(I18n::resolve());
     let state = Arc::new(ShellState { config, i18n });
     let setup_state = state.clone();
     let close_state = state.clone();
