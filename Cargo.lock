@@ -3281,6 +3281,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "vbuild-go"
+version = "0.1.0"
+
+[[package]]
 name = "vdesktop"
 version = "0.1.0"
 dependencies = [
