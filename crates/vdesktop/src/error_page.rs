@@ -6,7 +6,7 @@ fn esc(s: &str) -> String {
         .replace('>', "&gt;")
 }
 
-fn data_url(html: &str) -> String {
+pub(crate) fn data_url(html: &str) -> String {
     let mut out = String::with_capacity(html.len() * 2);
     for b in html.bytes() {
         match b {

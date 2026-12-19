@@ -64,9 +64,14 @@ pub fn setup_desktop<R: Runtime>(
     app: &tauri::App<R>,
     state: Arc<ShellState>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let blank: tauri::Url =
-        "data:text/html,%3C!doctype%20html%3E%3Cmeta%20charset=utf-8%3E".parse()?;
+    let bg = state.config.background_color;
+    let blank_html = format!(
+        "<!doctype html><meta charset=utf-8><style>html,body{{background:rgb({},{},{});margin:0}}</style>",
+        bg.0, bg.1, bg.2
+    );
+    let blank: tauri::Url = error_page::data_url(&blank_html).parse()?;
     let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(blank))
+        .background_color(tauri::window::Color(bg.0, bg.1, bg.2, bg.3))
         .title(&state.config.app_name)
         .inner_size(state.config.window_size.0, state.config.window_size.1)
         .min_inner_size(
