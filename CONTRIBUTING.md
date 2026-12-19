@@ -1,5 +1,7 @@
 # 贡献指南
 
+[English](CONTRIBUTING-EN.md)
+
 vDesktop 只维护共享桌面壳的稳定实现，不接受新功能贡献。  
 涉及新功能或架构调整的想法可以先开 Issue 讨论。
 

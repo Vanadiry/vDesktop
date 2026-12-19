@@ -1,5 +1,7 @@
 # vDesktop
 
+[English](README-EN.md)
+
 共享 Tauri 桌面壳。  
 为 sidecar 架构的桌面应用提供统一的窗口、生命周期、错误页、菜单与壳层多语言能力。
 

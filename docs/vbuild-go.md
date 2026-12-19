@@ -1,5 +1,7 @@
 # vbuild-go
 
+[English](vbuild-go-EN.md)
+
 `vbuild-go` 是 Go 项目的可选构建辅助，`vdesktop` 运行时不依赖它。  
 其他后端语言可以不使用这个 crate。
 

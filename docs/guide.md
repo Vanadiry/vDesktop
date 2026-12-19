@@ -1,5 +1,7 @@
 # 使用指南
 
+[English](guide-EN.md)
+
 `vdesktop` 负责窗口、sidecar 生命周期、启动错误页、macOS 菜单和壳层多语言（与后端无关）。  
 应用保留自己的 Tauri 身份配置和打包配置。
 
