@@ -14,18 +14,30 @@ pub(crate) use i18n::I18n;
 use std::sync::Arc;
 use tauri::Manager;
 
+/// 壳配置
 #[derive(Clone, Debug)]
 pub struct ShellConfig {
+    /// 产品名，用于窗口标题、菜单和错误页的 app 占位符
     pub app_name: String,
+    /// sidecar 基础文件名，实际查找时会拼接平台目标后缀
     pub sidecar_binary: String,
+    /// 启动 sidecar 时设置的环境变量名，值为 1
     pub sidecar_env: String,
+    /// sidecar stdout 中的地址前缀
     pub addr_prefix: String,
+    /// sidecar stderr 中的错误标题前缀
     pub error_prefix: String,
+    /// 初始窗口尺寸
     pub window_size: (f64, f64),
+    /// 最小窗口尺寸
     pub min_window_size: (f64, f64),
+    /// 窗口和初始空白页背景色，格式为 rgba
     pub background_color: (u8, u8, u8, u8),
+    /// 页面加载前注入 WebView 的初始化脚本
     pub init_script: Option<String>,
+    /// 移动端启动回调
     pub mobile_start: Option<unsafe extern "C" fn() -> i32>,
+    /// 移动端停止回调
     pub mobile_stop: Option<unsafe extern "C" fn()>,
 }
 
