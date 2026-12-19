@@ -70,6 +70,8 @@ pub fn setup_desktop<R: Runtime>(
         bg.0, bg.1, bg.2
     );
     let blank: tauri::Url = error_page::data_url(&blank_html).parse()?;
+    let show_ready = Arc::new(AtomicBool::new(false));
+    let show_ready_load = show_ready.clone();
     let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(blank))
         .background_color(tauri::window::Color(bg.0, bg.1, bg.2, bg.3))
         .title(&state.config.app_name)
@@ -80,7 +82,16 @@ pub fn setup_desktop<R: Runtime>(
         )
         .center()
         .resizable(true)
-        .fullscreen(false);
+        .fullscreen(false)
+        .visible(false)
+        .on_page_load(move |window, payload| {
+            if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished)
+                && show_ready_load.load(Ordering::Relaxed)
+            {
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        });
     if let Some(script) = &state.config.init_script {
         builder = builder.initialization_script(script);
     }
@@ -134,6 +145,7 @@ pub fn setup_desktop<R: Runtime>(
 
     let handle = app.handle().clone();
     let thread_state = state.clone();
+    let show_ready_thread = show_ready.clone();
     std::thread::spawn(move || {
         let mut crashes: Vec<Instant> = Vec::new();
         loop {
@@ -170,6 +182,7 @@ pub fn setup_desktop<R: Runtime>(
             if let Some(out) = stdout {
                 let h = handle.clone();
                 let addr_prefix = thread_state.config.addr_prefix.clone();
+                let show_ready_out = show_ready_thread.clone();
                 std::thread::spawn(move || {
                     let mut navigated = false;
                     for line in BufReader::new(out).lines().map_while(Result::ok) {
@@ -179,7 +192,13 @@ pub fn setup_desktop<R: Runtime>(
                         if let Some(addr) = line.strip_prefix(&addr_prefix) {
                             if let Some(w) = h.get_webview_window("main") {
                                 if let Some(url) = navigation_url(addr) {
+                                    show_ready_out.store(true, Ordering::Relaxed);
                                     let _ = w.navigate(url);
+                                    let fallback = w.clone();
+                                    std::thread::spawn(move || {
+                                        std::thread::sleep(Duration::from_secs(3));
+                                        let _ = fallback.show();
+                                    });
                                 }
                             }
                             navigated = true;

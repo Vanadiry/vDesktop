@@ -37,4 +37,6 @@ pub fn show<R: tauri::Runtime>(
     if let Ok(u) = tauri::Url::parse(&data_url(&html)) {
         let _ = window.navigate(u);
     }
+    let _ = window.show();
+    let _ = window.set_focus();
 }
