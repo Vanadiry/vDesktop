@@ -24,6 +24,9 @@ vDesktop/
 - [Serein](https://github.com/Vanadiry/Serein)
 - [Seshat](https://github.com/Vanadiry/Seshat)
 
-## 贡献
+## 贡献和许可
 
-项目只接受 Bug 修复和文档修正，不接受新功能贡献，详见 [贡献指南](CONTRIBUTING.md)。
+本项目只接受 Bug 修复和文档修正，不接受新功能贡献，请阅读[贡献指南](CONTRIBUTING.md)。  
+本仓库内容使用 [GNU Affero General Public License v3.0](LICENSE) 许可（AGPL-3.0-only），为 vDesktop 提交的贡献内容默认以相同协议发布。
+
+Copyright (C) 2026 Vanadiry
