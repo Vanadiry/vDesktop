@@ -7,4 +7,4 @@ version = "1.0.0"
 authors = ["Vanadiry"]
 edition = "2024"
 rust-version = "1.92"
-license = "AGPL-3.0-only"
+license = "MIT"

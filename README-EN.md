@@ -31,6 +31,6 @@ Example projects using this shell:
 ## Contributing and License
 
 This project only accepts bug fixes and documentation corrections; new feature contributions are not accepted. Please read the [Contributing Guide](CONTRIBUTING-EN.md).  
-This repository is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Contributions submitted to vDesktop are released under the same license by default.
+This repository is licensed under the [MIT License](LICENSE). Contributions submitted to vDesktop are released under the same license by default.
 
 Copyright © 2026-2027 Vanadiry
