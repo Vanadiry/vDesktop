@@ -33,4 +33,4 @@ Example projects using this shell:
 This project only accepts bug fixes and documentation corrections; new feature contributions are not accepted. Please read the [Contributing Guide](CONTRIBUTING-EN.md).  
 This repository is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Contributions submitted to vDesktop are released under the same license by default.
 
-Copyright (C) 2026 Vanadiry
+Copyright © 2026-2027 Vanadiry
